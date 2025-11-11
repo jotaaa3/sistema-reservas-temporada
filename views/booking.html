@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitar Reserva</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body{background:#f8f9fa}
+    .container{max-width:600px;margin:30px auto;background:#fff;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.08);padding:24px}
+    h1{margin:0 0 12px;color:#333}
+    p.desc{color:#666;margin:0 0 24px}
+    .form-group{margin-bottom:14px}
+    label{display:block;margin-bottom:6px;color:#555}
+    input,textarea,select{width:100%;padding:12px;border:2px solid #e1e5e9;border-radius:8px}
+    button{width:100%;padding:14px;background:#667eea;color:#fff;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+    .note{font-size:.9em;color:#666;margin-top:10px}
+    .success{background:#d4edda;color:#155724;border:1px solid #c3e6cb;padding:12px;border-radius:8px;margin-bottom:12px;display:none}
+    .error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:12px;border-radius:8px;margin-bottom:12px;display:none}
+  </style>
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light only">
+  <link rel="icon" href="/images/favicon.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Permissions-Policy" content="interest-cohort=()">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#667eea">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
+</head>
+<body>
+  <div class="container">
+    <h1>Solicitar Reserva</h1>
+    <p class="desc">Preencha os dados abaixo e enviaremos a confirmação por email/WhatsApp.</p>
+    <div id="alertSuccess" class="success"></div>
+    <div id="alertError" class="error"></div>
+    <form id="bookingForm" novalidate>
+      <div class="form-group">
+        <label>Nome completo *</label>
+        <input type="text" name="nome_hospede" required />
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" name="email_hospede" />
+      </div>
+      <div class="form-group">
+        <label>Telefone (com DDD) *</label>
+        <input type="tel" name="telefone_hospede" required />
+      </div>
+      <div class="form-group">
+        <label>Check-in *</label>
+        <input type="date" name="check_in" required />
+      </div>
+      <div class="form-group">
+        <label>Check-out *</label>
+        <input type="date" name="check_out" required />
+      </div>
+      <div class="form-group">
+        <label>Observações</label>
+        <textarea name="observacoes" rows="3"></textarea>
+      </div>
+      <button type="submit">Enviar pedido</button>
+      <div class="note">Ao enviar, seu pedido ficará como "pendente" até confirmação no painel.</div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const ok = document.getElementById('alertSuccess');
+    const err = document.getElementById('alertError');
+    const btnSubmit = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      ok.style.display = 'none';
+      err.style.display = 'none';
+      
+      // Desabilitar botão durante o envio
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Enviando...';
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      
+      try {
+        const res = await fetch('/api/public/reservas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const json = await res.json();
+        
+        // Verificar se foi sucesso (status 200-299 ou 201)
+        if (res.status >= 200 && res.status < 300) {
+          if (json.success && json.data) {
+            ok.innerHTML = `
+              <strong>✅ Pedido enviado com sucesso!</strong><br>
+              Seu código de reserva: <strong>${json.data.codigo}</strong><br>
+              <small>Você receberá a confirmação em breve. Status: Pendente</small>
+            `;
+            ok.style.display = 'block';
+            form.reset();
+            
+            // Scroll para o topo para ver a mensagem
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            throw new Error(json.error || json.message || 'Resposta inválida do servidor');
+          }
+        } else {
+          // Erro do servidor
+          throw new Error(json.error || json.message || `Erro ${res.status}: ${res.statusText}`);
+        }
+      } catch (error) {
+        console.error('Erro ao enviar reserva:', error);
+        err.innerHTML = `<strong>❌ Erro:</strong> ${error.message || 'Erro ao enviar pedido. Tente novamente.'}`;
+        err.style.display = 'block';
+      } finally {
+        // Reabilitar botão
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Enviar pedido';
+      }
+    });
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estatísticas - Sistema de Reservas</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2em;
+        }
+
+        .logo h1 {
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 0.9em;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .nav {
+            background: white;
+            border-bottom: 1px solid #e1e5e9;
+            padding: 0;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .nav-list {
+            display: flex;
+            list-style: none;
+            gap: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 15px 25px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #667eea;
+            background: #f8f9fa;
+            border-bottom-color: #667eea;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 2em;
+            color: #333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid;
+            text-align: center;
+        }
+
+        .stat-card.total { border-left-color: #667eea; }
+        .stat-card.confirmadas { border-left-color: #28a745; }
+        .stat-card.canceladas { border-left-color: #dc3545; }
+        .stat-card.receita { border-left-color: #ffc107; }
+        .stat-card.proximas { border-left-color: #17a2b8; }
+        .stat-card.ocupacao { border-left-color: #6f42c1; }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .change {
+            font-size: 0.8em;
+            color: #28a745;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container h3 i {
+            color: #667eea;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .export-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .export-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .export-section h3 i {
+            color: #667eea;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-export:hover {
+            background: #218838;
+        }
+
+        .btn-export.ical {
+            background: #17a2b8;
+        }
+
+        .btn-export.ical:hover {
+            background: #138496;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .nav-list {
+                flex-direction: column;
+            }
+
+            .nav-link {
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .export-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-home"></i>
+                <h1>Sistema de Reservas</h1>
+            </div>
+            <div class="user-info">
+                <span id="userName">Carregando...</span>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="nav-content">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="/admin" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/reservas" class="nav-link">
+                        <i class="fas fa-calendar-check"></i> Reservas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/calendar" class="nav-link">
+                        <i class="fas fa-calendar-alt"></i> Calendário
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/configuracoes" class="nav-link">
+                        <i class="fas fa-cog"></i> Configurações
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/estatisticas" class="nav-link active">
+                        <i class="fas fa-chart-bar"></i> Estatísticas
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Estatísticas e Relatórios</h1>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Carregando estatísticas...</p>
+        </div>
+
+        <div id="statsContent" style="display: none;">
+            <!-- Estatísticas Principais -->
+            <div class="stats-grid">
+                <div class="stat-card total">
+                    <h3>Total de Reservas</h3>
+                    <div class="value" id="totalReservas">-</div>
+                    <div class="change">Todas as reservas</div>
+                </div>
+                <div class="stat-card confirmadas">
+                    <h3>Confirmadas</h3>
+                    <div class="value" id="reservasConfirmadas">-</div>
+                    <div class="change">Reservas ativas</div>
+                </div>
+                <div class="stat-card canceladas">
+                    <h3>Canceladas</h3>
+                    <div class="value" id="reservasCanceladas">-</div>
+                    <div class="change">Reservas canceladas</div>
+                </div>
+                <div class="stat-card receita">
+                    <h3>Receita Total</h3>
+                    <div class="value" id="receitaTotal">-</div>
+                    <div class="change">Valor arrecadado</div>
+                </div>
+                <div class="stat-card proximas">
+                    <h3>Próximas 7 dias</h3>
+                    <div class="value" id="proximos7Dias">-</div>
+                    <div class="change">Check-ins próximos</div>
+                </div>
+                <div class="stat-card ocupacao">
+                    <h3>Ocupação Média</h3>
+                    <div class="value" id="ocupacaoMedia">-</div>
+                    <div class="change">Taxa de ocupação</div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-pie"></i> Distribuição por Status</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-line"></i> Reservas por Mês</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exportação -->
+            <div class="export-section">
+                <h3><i class="fas fa-download"></i> Exportar Dados</h3>
+                <div class="export-buttons">
+                    <a href="/api/calendar/export/ical" class="btn-export ical">
+                        <i class="fas fa-calendar-alt"></i> Exportar Calendário (iCal)
+                    </a>
+                    <button class="btn-export" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Exportar Excel
+                    </button>
+                    <button class="btn-export" onclick="printReport()">
+                        <i class="fas fa-print"></i> Imprimir Relatório
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let statsData = {};
+
+        // Verificar autenticação
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/status');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = '/admin/login';
+                    return false;
+                }
+                
+                document.getElementById('userName').textContent = data.user.email;
+                return true;
+            } catch (error) {
+                console.error('Erro ao verificar autenticação:', error);
+                window.location.href = '/admin/login';
+                return false;
+            }
+        }
+
+        // Carregar estatísticas
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/reservas/stats/overview');
+                const data = await response.json();
+                
+                if (data.success) {
+                    statsData = data.data;
+                    updateStatsCards();
+                    createCharts();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar estatísticas:', error);
+            }
+        }
+
+        // Atualizar cards de estatísticas
+        function updateStatsCards() {
+            document.getElementById('totalReservas').textContent = statsData.total || 0;
+            document.getElementById('reservasConfirmadas').textContent = statsData.confirmadas || 0;
+            document.getElementById('reservasCanceladas').textContent = statsData.canceladas || 0;
+            document.getElementById('receitaTotal').textContent = 
+                statsData.receitaTotal ? `R$ ${statsData.receitaTotal.toFixed(2)}` : 'R$ 0,00';
+            document.getElementById('proximos7Dias').textContent = statsData.proximos7Dias || 0;
+            document.getElementById('ocupacaoMedia').textContent = `${statsData.ocupacaoMedia || 0}%`;
+        }
+
+        // Criar gráficos
+        function createCharts() {
+            createStatusChart();
+            createMonthlyChart();
+        }
+
+        // Gráfico de distribuição por status
+        function createStatusChart() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Confirmadas', 'Canceladas', 'Pendentes'],
+                    datasets: [{
+                        data: [
+                            statsData.confirmadas || 0,
+                            statsData.canceladas || 0,
+                            (statsData.total || 0) - (statsData.confirmadas || 0) - (statsData.canceladas || 0)
+                        ],
+                        backgroundColor: [
+                            '#28a745',
+                            '#dc3545',
+                            '#ffc107'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de reservas por mês
+        function createMonthlyChart() {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            
+            // Gerar dados dos últimos 6 meses
+            const months = [];
+            const data = [];
+            const today = new Date();
+            
+            for (let i = 5; i >= 0; i--) {
+                const date = new Date(today.getFullYear(), today.getMonth() - i, 1);
+                months.push(date.toLocaleDateString('pt-BR', { month: 'short' }));
+                // Simular dados - em produção, buscar dados reais do backend
+                data.push(Math.floor(Math.random() * 20) + 5);
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Reservas',
+                        data: data,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Exportar para Excel
+        function exportToExcel() {
+            // Implementar exportação para Excel
+            alert('Funcionalidade de exportação Excel será implementada em breve!');
+        }
+
+        // Imprimir relatório
+        function printReport() {
+            window.print();
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                window.location.href = '/admin/login';
+            } catch (error) {
+                console.error('Erro ao fazer logout:', error);
+                window.location.href = '/admin/login';
+            }
+        }
+
+        // Inicializar página
+        async function initPage() {
+            const isAuthenticated = await checkAuth();
+            if (!isAuthenticated) return;
+            
+            await loadStats();
+            
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('statsContent').style.display = 'block';
+        }
+
+        // Inicializar quando a página carregar
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

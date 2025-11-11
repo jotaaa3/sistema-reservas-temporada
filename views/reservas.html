@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Reservas - Sistema de Reservas</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2em;
+        }
+
+        .logo h1 {
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 0.9em;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .nav {
+            background: white;
+            border-bottom: 1px solid #e1e5e9;
+            padding: 0;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .nav-list {
+            display: flex;
+            list-style: none;
+            gap: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 15px 25px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #667eea;
+            background: #f8f9fa;
+            border-bottom-color: #667eea;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 2em;
+            color: #333;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .reservations-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .reservations-header {
+            padding: 20px;
+            border-bottom: 1px solid #e1e5e9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reservations-title {
+            font-size: 1.3em;
+            color: #333;
+        }
+
+        .reservations-count {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .reservations-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .reservations-table th,
+        .reservations-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .reservations-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .reservations-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-confirmada { background: #d4edda; color: #155724; }
+        .status-pendente { background: #fff3cd; color: #856404; }
+        .status-cancelada { background: #f8d7da; color: #721c24; }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background 0.3s;
+        }
+
+        .btn-edit {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #138496;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .btn-view {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #218838;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 4em;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #e1e5e9;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .current {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .nav-list {
+                flex-direction: column;
+            }
+
+            .nav-link {
+                text-align: center;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .reservations-table {
+                font-size: 0.9em;
+            }
+
+            .reservations-table th,
+            .reservations-table td {
+                padding: 10px 8px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-home"></i>
+                <h1>Sistema de Reservas</h1>
+            </div>
+            <div class="user-info">
+                <span id="userName">Carregando...</span>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="nav-content">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="/admin" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/reservas" class="nav-link active">
+                        <i class="fas fa-calendar-check"></i> Reservas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/calendar" class="nav-link">
+                        <i class="fas fa-calendar-alt"></i> Calendário
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/configuracoes" class="nav-link">
+                        <i class="fas fa-cog"></i> Configurações
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/estatisticas" class="nav-link">
+                        <i class="fas fa-chart-bar"></i> Estatísticas
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Gerenciar Reservas</h1>
+            <button class="btn-primary" onclick="openReservationModal()">
+                <i class="fas fa-plus"></i> Nova Reserva
+            </button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters">
+            <div class="filters-grid">
+                <div class="form-group">
+                    <label for="searchInput">Buscar</label>
+                    <input type="text" id="searchInput" placeholder="Nome, código ou telefone...">
+                </div>
+                <div class="form-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="">Todos os status</option>
+                        <option value="confirmada">Confirmada</option>
+                        <option value="pendente">Pendente</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dateFrom">Data Início</label>
+                    <input type="date" id="dateFrom">
+                </div>
+                <div class="form-group">
+                    <label for="dateTo">Data Fim</label>
+                    <input type="date" id="dateTo">
+                </div>
+                <div class="form-group">
+                    <button class="btn-secondary" onclick="applyFilters()">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Reservas -->
+        <div class="reservations-container">
+            <div class="reservations-header">
+                <h2 class="reservations-title">Reservas</h2>
+                <span class="reservations-count" id="reservationsCount">Carregando...</span>
+            </div>
+            
+            <div id="reservationsContent">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Carregando reservas...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para Nova/Editar Reserva -->
+    <div id="reservationModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; max-width: 600px; width: 90%; max-height: 90%; overflow-y: auto;">
+            <h3 id="modalTitle" style="margin-bottom: 20px;">Nova Reserva</h3>
+            <form id="reservationForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="nomeHospede">Nome do Hóspede *</label>
+                        <input type="text" id="nomeHospede" name="nome_hospede" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="emailHospede">Email</label>
+                        <input type="email" id="emailHospede" name="email_hospede">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="telefoneHospede">Telefone *</label>
+                        <input type="text" id="telefoneHospede" name="telefone_hospede" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="valorTotal">Valor Total</label>
+                        <input type="number" id="valorTotal" name="valor_total" step="0.01">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="checkIn">Check-in *</label>
+                        <input type="date" id="checkIn" name="check_in" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkOut">Check-out *</label>
+                        <input type="date" id="checkOut" name="check_out" required>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="confirmada">Confirmada</option>
+                        <option value="pendente">Pendente</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes" name="observacoes" rows="3" style="width: 100%; padding: 10px; border: 2px solid #e1e5e9; border-radius: 6px; resize: vertical;"></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" onclick="closeReservationModal()" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentReservations = [];
+        let currentPage = 1;
+        let totalPages = 1;
+        let editingReservation = null;
+
+        // Verificar autenticação
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/status');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = '/admin/login';
+                    return false;
+                }
+                
+                document.getElementById('userName').textContent = data.user.email;
+                return true;
+            } catch (error) {
+                console.error('Erro ao verificar autenticação:', error);
+                window.location.href = '/admin/login';
+                return false;
+            }
+        }
+
+        // Carregar reservas
+        async function loadReservations(page = 1) {
+            try {
+                const filters = getFilters();
+                const queryParams = new URLSearchParams({
+                    page: page,
+                    ...filters
+                });
+
+                const response = await fetch(`/api/reservas?${queryParams}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentReservations = data.data;
+                    currentPage = page;
+                    totalPages = Math.ceil(data.total / 10) || 1;
+                    renderReservations();
+                    updatePagination();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar reservas:', error);
+                showError('Erro ao carregar reservas');
+            }
+        }
+
+        // Obter filtros
+        function getFilters() {
+            return {
+                search: document.getElementById('searchInput').value,
+                status: document.getElementById('statusFilter').value,
+                data_inicio: document.getElementById('dateFrom').value,
+                data_fim: document.getElementById('dateTo').value
+            };
+        }
+
+        // Renderizar reservas
+        function renderReservations() {
+            const content = document.getElementById('reservationsContent');
+            const count = document.getElementById('reservationsCount');
+            
+            count.textContent = `${currentReservations.length} reserva(s) encontrada(s)`;
+            
+            if (currentReservations.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <h3>Nenhuma reserva encontrada</h3>
+                        <p>Não há reservas que correspondam aos filtros aplicados.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const tableHTML = `
+                <table class="reservations-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Hóspede</th>
+                            <th>Telefone</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${currentReservations.map(reserva => `
+                            <tr>
+                                <td><strong>${reserva.codigo}</strong></td>
+                                <td>${reserva.nome_hospede}</td>
+                                <td>${reserva.telefone_hospede}</td>
+                                <td>${new Date(reserva.check_in).toLocaleDateString('pt-BR')}</td>
+                                <td>${new Date(reserva.check_out).toLocaleDateString('pt-BR')}</td>
+                                <td>${reserva.valor_total ? `R$ ${reserva.valor_total.toFixed(2)}` : '-'}</td>
+                                <td><span class="status-badge status-${reserva.status}">${reserva.status}</span></td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="btn-action btn-view" onclick="viewReservation('${reserva.codigo}')" title="Ver página do hóspede">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </button>
+                                        <button class="btn-action btn-edit" onclick="editReservation(${reserva.id})" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn-action btn-delete" onclick="deleteReservation(${reserva.id})" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            content.innerHTML = tableHTML;
+        }
+
+        // Atualizar paginação
+        function updatePagination() {
+            const pagination = document.createElement('div');
+            pagination.className = 'pagination';
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            
+            // Botão anterior
+            paginationHTML += `
+                <button ${currentPage === 1 ? 'disabled' : ''} onclick="loadReservations(${currentPage - 1})">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+            
+            // Páginas
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    paginationHTML += `<button class="current">${i}</button>`;
+                } else {
+                    paginationHTML += `<button onclick="loadReservations(${i})">${i}</button>`;
+                }
+            }
+            
+            // Botão próximo
+            paginationHTML += `
+                <button ${currentPage === totalPages ? 'disabled' : ''} onclick="loadReservations(${currentPage + 1})">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+            
+            pagination.innerHTML = paginationHTML;
+            
+            // Remover paginação anterior e adicionar nova
+            const existingPagination = document.querySelector('.pagination');
+            if (existingPagination) {
+                existingPagination.remove();
+            }
+            
+            document.querySelector('.reservations-container').appendChild(pagination);
+        }
+
+        // Aplicar filtros
+        function applyFilters() {
+            loadReservations(1);
+        }
+
+        // Abrir modal de reserva
+        function openReservationModal(reservation = null) {
+            editingReservation = reservation;
+            const modal = document.getElementById('reservationModal');
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('reservationForm');
+            
+            if (reservation) {
+                title.textContent = 'Editar Reserva';
+                form.nome_hospede.value = reservation.nome_hospede;
+                form.email_hospede.value = reservation.email_hospede || '';
+                form.telefone_hospede.value = reservation.telefone_hospede;
+                form.check_in.value = reservation.check_in;
+                form.check_out.value = reservation.check_out;
+                form.valor_total.value = reservation.valor_total || '';
+                form.status.value = reservation.status;
+                form.observacoes.value = reservation.observacoes || '';
+            } else {
+                title.textContent = 'Nova Reserva';
+                form.reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Fechar modal
+        function closeReservationModal() {
+            document.getElementById('reservationModal').style.display = 'none';
+            editingReservation = null;
+        }
+
+        // Salvar reserva
+        document.getElementById('reservationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const url = editingReservation ? 
+                    `/api/reservas/${editingReservation.id}` : 
+                    '/api/reservas';
+                
+                const method = editingReservation ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    closeReservationModal();
+                    loadReservations(currentPage);
+                    showSuccess(editingReservation ? 'Reserva atualizada com sucesso!' : 'Reserva criada com sucesso!');
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                console.error('Erro ao salvar reserva:', error);
+                showError('Erro ao salvar reserva');
+            }
+        });
+
+        // Editar reserva
+        async function editReservation(id) {
+            try {
+                const response = await fetch(`/api/reservas/${id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    openReservationModal(data.data);
+                } else {
+                    showError('Erro ao carregar reserva');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar reserva:', error);
+                showError('Erro ao carregar reserva');
+            }
+        }
+
+        // Excluir reserva
+        async function deleteReservation(id) {
+            if (!confirm('Tem certeza que deseja excluir esta reserva?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/reservas/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    loadReservations(currentPage);
+                    showSuccess('Reserva excluída com sucesso!');
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                console.error('Erro ao excluir reserva:', error);
+                showError('Erro ao excluir reserva');
+            }
+        }
+
+        // Ver página do hóspede
+        function viewReservation(codigo) {
+            window.open(`/r/${codigo}`, '_blank');
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                window.location.href = '/admin/login';
+            } catch (error) {
+                console.error('Erro ao fazer logout:', error);
+                window.location.href = '/admin/login';
+            }
+        }
+
+        // Mostrar mensagens
+        function showSuccess(message) {
+            // Implementar notificação de sucesso
+            alert(message);
+        }
+
+        function showError(message) {
+            // Implementar notificação de erro
+            alert(message);
+        }
+
+        // Inicializar página
+        async function initPage() {
+            const isAuthenticated = await checkAuth();
+            if (!isAuthenticated) return;
+            
+            await loadReservations();
+            
+            // Event listeners para filtros
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+        }
+
+        // Inicializar quando a página carregar
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
